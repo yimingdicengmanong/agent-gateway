@@ -1,5 +1,7 @@
 # 🏢 Agent Gateway（企业级 Agent 交付示范）
 
+![CI](https://github.com/yimingdicengmanong/agent-gateway/actions/workflows/ci.yml/badge.svg)
+
 演示**企业里客服/运营 Agent 的真实交付形态**——不是给你一个客户端，而是三种形态：
 **HTTP API（系统集成）+ IM 机器人（企微/钉钉/飞书）+ Web 工作台**。
 
