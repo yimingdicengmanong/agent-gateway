@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>企业 AI 助手 · Web 工作台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f0f4fa;color:#1a2333;min-height:100vh}
+header{background:linear-gradient(135deg,#1e2a4a,#2f5fd0);color:#fff;padding:22px 32px}
+header h1{font-size:20px}
+header p{font-size:12px;opacity:.85;margin-top:4px}
+main{max-width:800px;margin:24px auto;padding:0 16px}
+.skills{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.skill{padding:8px 14px;border-radius:20px;border:1px solid #d7dee8;background:#fff;cursor:pointer;font-size:13px}
+.skill.active{background:#2f5fd0;color:#fff;border-color:#2f5fd0}
+.chat{background:#fff;border-radius:12px;padding:20px;min-height:320px;max-height:460px;overflow-y:auto;line-height:1.8;font-size:14px;white-space:pre-wrap}
+.input-row{display:flex;gap:10px;margin-top:16px}
+.input-row input{flex:1;padding:12px 14px;border:1px solid #d7dee8;border-radius:8px;font-size:14px;outline:none}
+.input-row button{padding:12px 20px;background:#2f5fd0;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px}
+footer{text-align:center;font-size:12px;color:#9aa6b5;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 企业 AI 助手 · Web 工作台</h1>
+  <p>客服问答 · 运营文案 · 数据总结（同样能力也通过 API 与 IM 机器人交付）</p>
+</header>
+<main>
+  <div class="skills">
+    <span class="skill active" data-skill="qa">💬 客服问答</span>
+    <span class="skill" data-skill="copywriting">✍️ 运营文案</span>
+    <span class="skill" data-skill="summary">📊 数据总结</span>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="input-row">
+    <input id="input" placeholder="输入内容，例如：帮我写一条中秋促销文案" />
+    <button onclick="send()">发送</button>
+  </div>
+</main>
+<footer>企业 AI 助手网关 · API + IM 机器人 + Web 工作台 三种交付形态</footer>
+<script>
+let skill = "qa";
+const chat = document.getElementById("chat");
+document.querySelectorAll(".skill").forEach(el => el.addEventListener("click", () => {
+  document.querySelectorAll(".skill").forEach(s => s.classList.remove("active"));
+  el.classList.add("active");
+  skill = el.dataset.skill;
+}));
+function add(role, text) {
+  const d = document.createElement("div");
+  d.innerHTML = "<strong>" + (role === "user" ? "👤 我" : "🤖 助手") + "：</strong>" + text.replace(/\n/g, "<br>");
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+async function send() {
+  const input = document.getElementById("input");
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = "";
+  add("user", msg);
+  add("bot", "思考中…");
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg, skill }),
+    });
+    const data = await r.json();
+    chat.lastChild.remove();
+    add("bot", data.reply || "（无回复）");
+  } catch (e) {
+    chat.lastChild.remove();
+    add("bot", "❌ 请求失败：" + e.message);
+  }
+}
+document.getElementById("input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+add("bot", "你好，我是企业 AI 助手。选择上方能力，输入内容即可。");
+</script>
+</body>
+</html>
