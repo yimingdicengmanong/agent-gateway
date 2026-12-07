@@ -61,6 +61,13 @@ def test_feishu():
     print("✅ /webhook/feishu 正常")
 
 
+def test_wecom():
+    r = client.post("/webhook/wecom", json={"msgtype": "text", "text": {"content": "你好"}})
+    assert r.status_code == 200
+    assert r.json()["text"]["content"]
+    print("✅ /webhook/wecom 正常")
+
+
 def test_index():
     r = client.get("/")
     assert r.status_code == 200
@@ -73,5 +80,6 @@ if __name__ == "__main__":
     test_api_summary()
     test_dingtalk()
     test_feishu()
+    test_wecom()
     test_index()
     print("\n🎉 全部接口测试通过")

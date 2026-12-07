@@ -66,6 +66,17 @@ async def webhook_feishu(request: Request):
     return {"msg_type": "text", "content": {"text": reply}}
 
 
+@app.post("/webhook/wecom")
+async def webhook_wecom(request: Request):
+    """企业微信群机器人：收 text 消息，回 text。"""
+    data = await request.json()
+    text = (data.get("text") or {}).get("content", "") or data.get("content", "")
+    if not text:
+        return {"msgtype": "text", "text": {"content": "请发送文本消息"}}
+    reply = assistant.chat(text)
+    return {"msgtype": "text", "text": {"content": reply}}
+
+
 # ---------- 3. Web 工作台 ----------
 @app.get("/")
 def index():
