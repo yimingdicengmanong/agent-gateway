@@ -10,7 +10,7 @@
 | 形态 | 端点 | 谁在用 |
 |------|------|--------|
 | **HTTP API** | `POST /api/chat` | 业务系统集成（CRM/客服系统/运营后台调用） |
-| **IM 机器人** | `POST /webhook/dingtalk`、`/webhook/feishu` | 员工在群里 @ 机器人 |
+| **IM 机器人** | `POST /webhook/dingtalk`、`/webhook/feishu`、`/webhook/wecom` | 员工在群里 @ 机器人 |
 | **Web 工作台** | `GET /` | 人直接在网页用 |
 
 ## 🧠 Agent 能力
